@@ -1,0 +1,16 @@
+numpy
+pandas
+scipy
+wfdb
+scikit-learn
+torch
+matplotlib
+seaborn
+notebook
+nbconvert
+pytest
+httpx
+fastapi
+uvicorn
+joblib
+ruff

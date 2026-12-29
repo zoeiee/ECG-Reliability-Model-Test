@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.*cache/
+.ipynb_checkpoints/
+.DS_Store
+node_modules/
+dist/
+test-results/
+data/
+checkpoints/
+outputs/
+*.log
+.env*

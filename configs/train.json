@@ -1,0 +1,6 @@
+{
+ "seed":42, "epochs":16,"patience":5,
+ "CNN":{"width":32,"dropout":0.25,"batch":128,"lr":0.003,"depth":3,"weighted":false,"scaling":"train"},
+ "Residual":{"width":32,"dropout":0.3,"batch":128,"lr":0.002,"depth":3,"weighted":false,"scaling":"train"},
+ "Pilot":{"width":24,"dropout":0.15,"batch":64,"lr":0.001,"depth":2,"weighted":true,"scaling":"record"}
+}
