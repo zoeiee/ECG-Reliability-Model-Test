@@ -6,7 +6,7 @@ __pycache__/
 node_modules/
 dist/
 test-results/
-data/
+/data/
 checkpoints/
 outputs/
 *.log

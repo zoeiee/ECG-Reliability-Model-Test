@@ -4,12 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "playwright test",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.1",
     "@playwright/test": "^1.66.1",
@@ -21,5 +23,8 @@
     "recharts": "^3.11.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }

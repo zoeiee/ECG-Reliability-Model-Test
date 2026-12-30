@@ -1,0 +1,8 @@
+# Probability calibration
+For each annotation separately, a reliable score near 0.7 means about seven of ten comparable records contain the annotation. A model can be confident on an incorrect record. Positive scores higher than their observed frequency overstate presence. Scores below it understate presence. For negative predictions the interpretation reverses.
+
+Fit one regularized logistic map per class on the 1,089 eligible ECGs of fold 9A. Clip raw scores to [0.000001, 0.999999], take log odds, multiply by a fitted slope and add a fitted intercept, then apply sigmoid. slopes and intercepts appear in outputs/development.json. Fit no parameters on fold 10. A strictly increasing map preserves ordering and therefore AUROC apart from ties. AP also depends on ranking. Neither measures calibration.
+
+Brier averages squared probability error. Log loss averages negative log probability of the observed bit after clipping at 1e−8 from the endpoints. ECE partitions [0,1] into ten equal-width bins with the upper endpoint included in the last. For each nonempty bin use the absolute difference between mean probability and observed fraction, weighted by bin frequency. Average label results equally. Bin choice and sparse data affect ECE. A prevalence-only forecast can look calibrated while having zero ranking ability beyond chance.
+
+The Model Evaluation page plots reliability with the identity line. [Complete tables](evaluation_results.md) compare before and after on unseen patients. Residual Brier fell from 0.0896 to 0.0834. The paired 95% interval for calibrated minus raw was −0.00784 to −0.00453. Logistic ECE increased slightly. Calibration cannot be assumed to help on every population.

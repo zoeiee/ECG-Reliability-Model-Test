@@ -1,9 +1,27 @@
 import nbformat as nb
-from pathlib import Path
-n=nb.v4.new_notebook(metadata={'kernelspec':{'name':'python3','language':'python','display_name':'Python 3'}})
-def code(s):n.cells.append(nb.v4.new_code_cell(s))
-def md(s):n.cells.append(nb.v4.new_markdown_cell(s))
-md('# PTB-XL • data audit and training examples\nUse aggregate metadata to verify coverage. Restrict visual and preprocessing experiments to eligible training rows. No patient-level exports.')
+
+n = nb.v4.new_notebook(
+    metadata={
+        "kernelspec": {
+            "name": "python3",
+            "language": "python",
+            "display_name": "Python 3",
+        }
+    }
+)
+
+
+def code(s):
+    n.cells.append(nb.v4.new_code_cell(s))
+
+
+def md(s):
+    n.cells.append(nb.v4.new_markdown_cell(s))
+
+
+md(
+    "# PTB-XL • data audit and training examples\nUse aggregate metadata to verify coverage. Restrict visual and preprocessing experiments to eligible training rows. No patient-level exports."
+)
 code("""from pathlib import Path
 import os
 if Path.cwd().name=='notebooks':os.chdir('..')
@@ -25,7 +43,9 @@ a[FLAGS].sum().plot.barh(ax=ax[1,0],title='Artifacts documented')
 a.age[a.age<300].plot.hist(ax=ax[1,1],bins=20,title='Age excluding privacy sentinel')
 plt.tight_layout()
 print('Age masked',a.age.eq(300).sum())""")
-md('### Lead distributions and preprocessing\nCompare record-wise and train-wise scaling. The former forces every varying lead to unit SD, eliminating cross-record differences in scale. Filtering may change waveform edges.')
+md(
+    "### Lead distributions and preprocessing\nCompare record-wise and train-wise scaling. The former forces every varying lead to unit SD, eliminating cross-record differences in scale. Filtering may change waveform edges."
+)
 code("""b=x[a.index]
 sd=b.std(1)
 display(pd.DataFrame({'min mV':b.min((0,1)),'max mV':b.max((0,1)),'median SD':np.median(sd,0)},index=LEADS))
@@ -40,7 +60,9 @@ for k,axis in enumerate(ax.flat):
 ax[0,0].legend(ncol=2)
 fig.supxlabel('Seconds')
 plt.tight_layout()""")
-md('### First eligible training example per annotation\nLabels may overlap. A single trace cannot establish a diagnosis or a representative class pattern.')
+md(
+    "### First eligible training example per annotation\nLabels may overlap. A single trace cannot establish a diagnosis or a representative class pattern."
+)
 code("""fig,axes=plt.subplots(5,1,sharex=True,figsize=(11,7))
 for label,ax in zip(LABELS,axes):
     i=a.index[a[label]==1][0]
@@ -49,4 +71,51 @@ for label,ax in zip(LABELS,axes):
 fig.supylabel('Lead II (mV)')
 fig.supxlabel('Seconds')
 plt.tight_layout()""")
-nb.write(n,'notebooks/01_ecg_eda.ipynb')
+nb.write(n, "notebooks/01_ecg_eda.ipynb")
+
+n = nb.v4.new_notebook(
+    metadata={
+        "kernelspec": {
+            "name": "python3",
+            "language": "python",
+            "display_name": "Python 3",
+        }
+    }
+)
+md(
+    "# Review budgets on frozen predictions\nExploratory only. Do not adjust the benchmark model or thresholds from this notebook. All results condition on the eligible fold 10 cohort."
+)
+code("""import json, os
+from pathlib import Path
+if Path.cwd().name=='notebooks':os.chdir('..')
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from src.uncertainty.policies import curve
+from src.data.audit import LABELS
+name='Residual'
+results=json.loads(Path('outputs/results.json').read_text())[name]
+a=np.load(f'outputs/{name}.npz')
+display(pd.read_csv('outputs/bootstrap.csv',index_col=0))""")
+md(
+    "### Calibration and workload\nThe diagonal represents agreement. Each point averages a nonempty score bin. A lower curve on the right means fewer errors per retained label."
+)
+code("""fig,ax=plt.subplots(1,2,figsize=(13,5))
+ax[0].plot([0,1],[0,1],'--',color='grey')
+for kind,v in [('Raw',results['raw']),('Calibrated',results['scores']['f1'])]:
+    x,y,n=np.array(v['classes'][1]['bins']).T
+    ax[0].plot(x,y,'o-',label=kind)
+ax[0].set(xlabel='MI probability',ylabel='Observed fraction')
+for key in results['review']:
+    risk=curve(a['y'],a['pred'],a[key])
+    ax[1].plot(np.arange(1,len(risk)+1)/len(risk),risk,label=key)
+ax[1].set(xlabel='Coverage',ylabel='Retained Hamming loss')
+for axis in ax:axis.legend()
+plt.tight_layout()""")
+md(
+    "### Which positives moved out of the retained cohort?\nEntries overlap across columns. Review has no assumed outcome."
+)
+code("""p=results['review']['Entropy']['points'][3]
+display(pd.DataFrame({k:p[k] for k in ['positive','deferredPositive','fn','fp','recall']},index=LABELS))
+print('Deferred ECGs', p['deferred'])""")
+nb.write(n, "notebooks/02_reliability.ipynb")
